@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEE20143 Practical Work 1: Diode Application (Switch)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --amber: #f59e0b;
+      --dmm-body: #eab308;
+      --dmm-dark: #1e293b;
+      --dmm-lcd: #cdd7c0;
+      --dmm-lcd-ink: #172116;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Header */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 3px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 1px 0 0 0;
+    }
+    .student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .student-meta input {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      width: 155px;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .student-meta input::placeholder { color: #94a3b8; }
+    .student-meta input:focus {
+      border-color: #60a5fa;
+      background: rgba(255,255,255,0.16);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { background: #047857; border-color: #047857; }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+    .btn-ghost-dark {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+      color: #f8fafc;
+    }
+    .btn-ghost-dark:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.35); }
+    .btn-ghost-dark.active {
+      background: var(--primary);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Safety Banner */
+    .safety-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--warn-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .safety-banner strong { color: #92400e; }
+    .safety-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .safety-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+    .safety-pill.on {
+      background: var(--danger-soft);
+      border-color: #f87171;
+      color: var(--danger);
+    }
+    .safety-pill.off {
+      background: var(--success-soft);
+      border-color: #6ee7b7;
+      color: var(--success);
+    }
+
+    /* Stepper Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .stepper-header {
+      padding: 11px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stepper-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-badge {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 14px;
+    }
+    .step-pill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .step-pill:hover { border-color: #93c5fd; background: #fff; }
+    .step-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .step-pill.done {
+      border-color: #6ee7b7;
+      background: var(--success-soft);
+    }
+    .step-pill.done.active {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+    .step-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .step-pill.active .step-num-row { color: var(--primary); }
+    .step-pill.done .step-num-row { color: var(--success); }
+    .step-text {
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.3;
+      font-weight: 500;
+    }
+    .step-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+    .step-pill.done .step-check {
+      background: var(--success);
+      color: #fff;
+    }
+    .step-hint-bar {
+      padding: 9px 16px;
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-hint-bar.hidden { display: none; }
+
+    /* Workspace 2-column */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+    }
+    .state-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+    }
+    .chip.fwd { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .chip.rev { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .chip.open { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+
+    /* Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-color: #f8fafc;
+      padding: 12px;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-panel {
+      width: 100%;
+      display: none;
+    }
+    .stage-panel.active { display: block; }
+    .stage-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 415px;
+      user-select: none;
+    }
+
+    /* SVG interactive hotspots */
+    .hotspot {
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .hotspot rect.hs-box, .hotspot circle.hs-ring {
+      transition: fill .15s, stroke .15s, stroke-width .15s;
+    }
+    .hotspot:hover rect.hs-box {
+      fill: #dbeafe;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+    .hotspot.selected rect.hs-box {
+      fill: #2563eb;
+      stroke: #1d4ed8;
+      stroke-width: 2;
+    }
+    .hotspot.selected text {
+      fill: #ffffff;
+    }
+    .wire-clickable {
+      cursor: pointer;
+    }
+    .wire-clickable:hover .wire-hover {
+      stroke: #f59e0b;
+      stroke-width: 12;
+      opacity: 0.28;
+    }
+
+    /* Current Flow Animation */
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    .current-flow-path {
+      stroke-dasharray: 4 24;
+      animation: dashFlow 0.75s linear infinite;
+    }
+    .current-flow-path.paused {
+      animation: none;
+      opacity: 0;
+    }
+
+    /* Quick Controls Bar */
+    .controls-bar {
+      padding: 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    .ctrl-group {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pwr-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .pwr-dot.on {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--border); }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .seg-btn.active.rev { background: #dc2626; }
+    .volt-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Engineering Notice */
+    .eng-note {
+      margin: 0 14px 12px;
+      padding: 8px 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 9px;
+      font-size: 12px;
+      color: #0c4a6e;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .eng-note.show { display: flex; }
+
+    /* Interactive DMM Card */
+    .dmm-card {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #334155;
+      display: grid;
+      grid-template-columns: minmax(220px, 0.95fr) minmax(240px, 1.15fr);
+      gap: 16px;
+      align-items: center;
+    }
+    .dmm-shell {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border-radius: 18px;
+      padding: 12px;
+      border: 3px solid #a16207;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 8px 20px rgba(0,0,0,0.35);
+      color: #0f172a;
+    }
+    .dmm-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: #422006;
+    }
+    .dmm-lcd {
+      background: var(--dmm-lcd);
+      border: 3px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.28);
+      font-family: var(--mono);
+      color: var(--dmm-lcd-ink);
+    }
+    .dmm-lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-bottom: 2px;
+      min-height: 14px;
+    }
+    .dmm-lcd-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .dmm-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .dmm-unit {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .dmm-dial-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .dial-btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+    .dial-opt {
+      border: 1.5px solid #422006;
+      background: rgba(255,255,255,0.45);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center;
+    }
+    .dial-opt:hover { background: rgba(255,255,255,0.75); }
+    .dial-opt.active {
+      background: #0f172a;
+      color: #facc15;
+      border-color: #0f172a;
+    }
+    .dmm-jacks {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(66,32,6,0.35);
+    }
+    .jack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #422006;
+      gap: 2px;
+    }
+    .jack-hole {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #64748b;
+    }
+    .jack.red .jack-hole { border-color: #dc2626; }
+    .jack.black .jack-hole { border-color: #1e293b; }
+
+    .dmm-controls-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dmm-controls-side h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .probe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .probe-btn {
+      border: 1px solid #475569;
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .probe-btn:hover { background: rgba(255,255,255,0.12); border-color: #94a3b8; }
+    .probe-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+    }
+    .dmm-alert {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.35;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dmm-alert.show { display: flex; }
+    .dmm-alert.danger {
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+    }
+    .dmm-alert.warn {
+      background: #451a03;
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+    }
+    .dmm-alert.info {
+      background: #172554;
+      border: 1px solid #60a5fa;
+      color: #dbeafe;
+    }
+
+    /* Right Column: Lab Sheet */
+    .card-header {
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+    .card-body { padding: 14px 16px; }
+
+    /* Live Reading Action Card */
+    .live-read-box {
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .live-read-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .live-metric {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .live-sub {
+      font-size: 12px;
+      color: #475569;
+    }
+    .record-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tables 1.1 & 1.2 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+    table.lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.lab-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    table.lab-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    table.lab-table tr:last-child td { border-bottom: none; }
+    .tbl-input, .tbl-select {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .tbl-input:focus, .tbl-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .tbl-input.valid, .tbl-select.valid {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #065f46;
+    }
+    .tbl-input.invalid, .tbl-select.invalid {
+      border-color: #ef4444;
+      background: var(--danger-soft);
+    }
+    .cell-status {
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      margin-top: 3px;
+      min-height: 14px;
+      font-family: var(--mono);
+    }
+    .cell-status.ok { color: var(--success); font-weight: 700; }
+    .cell-status.err { color: var(--danger); }
+
+    /* Accordion */
+    .accordion-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .accordion-item:last-child { margin-bottom: 0; }
+    .accordion-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: none;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .accordion-btn:hover { background: #f1f5f9; }
+    .accordion-body {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-soft);
+      display: none;
+      background: #fff;
+    }
+    .accordion-item.open .accordion-body { display: block; }
+    .mcq-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .mcq-opt:hover { border-color: var(--primary); }
+    .mcq-opt.correct { background: var(--success-soft); border-color: var(--success); color: #065f46; font-weight: 600; }
+    .mcq-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: #991b1b; }
+
+    /* Theory Canvas & Grid */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .theory-box {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .theory-box h4 {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #ivCanvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Safety Modal / Toast */
+    .toast-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .toast-overlay.show { display: flex; }
+    .toast-modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      border: 2px solid #f59e0b;
+      animation: popIn .18s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .toast-head {
+      background: #fef3c7;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #fcd34d;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .toast-body {
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .toast-foot {
+      padding: 12px 18px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Subtle floating feedback toast */
+    .mini-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.28);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all .22s ease;
+      z-index: 90;
+    }
+    .mini-toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Print Header (hidden on screen) */
+    .print-only { display: none; }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+      .stepper-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .stepper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dmm-card { grid-template-columns: 1fr; }
+      .theory-grid { grid-template-columns: 1fr; }
+      .student-meta input { width: 135px; }
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: #fff; }
+      .topbar, .safety-banner, .stepper-card, .controls-bar, .dmm-card, .live-read-box,
+      .no-print, .mini-toast, .toast-overlay, .tabs-bar { display: none !important; }
+      .print-only { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; }
+      .container { padding: 0; max-width: 100%; }
+      .workspace { display: block; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 12px; break-inside: avoid; }
+      .stage-wrap { background: #fff; min-height: auto; padding: 6px; }
+      .stage-panel { display: none !important; }
+      #panel-schematic { display: block !important; }
+      .accordion-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="12" x2="8" y2="12"/>
+            <polygon points="8,7 16,12 8,17" fill="white" stroke="white"/>
+            <line x1="16" y1="7" x2="16" y2="17"/>
+            <line x1="16" y1="12" x2="22" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">DEE20143 Semiconductor Devices</h1>
+          <p class="brand-sub">Practical Work 1: Diode Application (Switch) — Interactive Pre-Lab Simulator</p>
+        </div>
+      </div>
+
+      <div class="student-meta">
+        <input type="text" id="studentName" placeholder="Student Name" aria-label="Student Name">
+        <input type="text" id="studentReg" placeholder="Registration No." aria-label="Registration Number">
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-ghost-dark active" id="btnGuided" title="Toggle step-by-step action hints">Guided Mode: ON</button>
+        <button class="btn btn-ghost-dark" id="btnPrint" title="Print or save pre-lab proof as PDF">Print / Save Sheet</button>
+        <button class="btn btn-ghost-dark" id="btnReset" title="Reset circuit and tables">Reset Lab</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PRINT-ONLY HEADER -->
+    <div class="print-only">
+      <h2 style="margin:0 0 4px 0;">DEE20143 SEMICONDUCTOR DEVICES — PRACTICAL WORK 1: DIODE APPLICATION (SWITCH)</h2>
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px;">
+        <span><strong>Student Name:</strong> <span id="printName">_________________________</span></span>
+        <span><strong>Reg. No.:</strong> <span id="printReg">________________</span></span>
+        <span><strong>Date:</strong> <span id="printDate"></span></span>
+      </div>
+    </div>
+
+    <!-- SAFETY BANNER -->
+    <div class="safety-banner" role="alert">
+      <div class="safety-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span><strong>Safety Rule:</strong> Never remove, flip, or disconnect components while DC power is ON!</span>
+      </div>
+      <span class="safety-pill off" id="safetyPowerPill">V1 POWER: OFF (SAFE TO WIRE)</span>
+    </div>
+
+    <!-- 6-STEP PROCEDURE TRACKER -->
+    <section class="card stepper-card" aria-label="Procedure Steps">
+      <div class="stepper-header">
+        <div class="stepper-title">
+          <span>Work Instruction / Procedure (Steps 1–6)</span>
+          <span class="progress-badge" id="stepProgressBadge">0 / 6 Completed</span>
+        </div>
+        <span style="font-size:12px; color:var(--text-subtle);">Click any step to focus its instruction</span>
+      </div>
+      <div class="stepper-grid" id="stepperGrid"></div>
+      <div class="step-hint-bar" id="stepHintBar">
+        <span id="stepHintText">Hint: Ensure the circuit is wired in Forward Bias (Figure 1.2) and turn V1 Power Supply ON.</span>
+        <button class="btn btn-primary" id="btnNextStep" style="padding:4px 10px; font-size:11.5px;">Next Step →</button>
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT: BENCH + MULTIMETER -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="tabs-bar">
+            <div class="tabs" role="tablist">
+              <button class="tab-btn active" data-tab="schematic" role="tab">Schematic View</button>
+              <button class="tab-btn" data-tab="breadboard" role="tab">Breadboard View</button>
+              <button class="tab-btn" data-tab="theory" role="tab">I–V Curve &amp; Theory</button>
+            </div>
+            <div class="state-badges">
+              <span class="chip fwd" id="badgeBias">FIG 1.2: FORWARD BIASED</span>
+              <span class="chip" id="badgeLink">D1–LED: CONNECTED</span>
+              <span class="chip" id="badgeLed">LED D2: OFF</span>
+            </div>
+          </div>
+
+          <div class="stage-wrap">
+            <!-- SCHEMATIC VIEW SVG -->
+            <div class="stage-panel active" id="panel-schematic">
+              <svg id="schematicSvg" class="stage-svg" viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Diode Circuit Schematic">
+                <defs>
+                  <radialGradient id="ledHaloGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.95"/>
+                    <stop offset="45%" stop-color="#ef4444" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                  </radialGradient>
+                  <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Figure title -->
+                <text id="schFigTitle" x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Figure 1.2 Forward Biased Circuit (V1 = 9.0V, R1 = 100Ω, D1 = 1N4007, LED D2)</text>
+
+                <!-- Main loop wires -->
+                <g stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                  <!-- Left vertical from V1 top to corner -->
+                  <line x1="120" y1="168" x2="120" y2="95"/>
+                  <line x1="120" y1="95" x2="195" y2="95"/>
+                  <!-- Between R1 and D1 -->
+                  <line x1="285" y1="95" x2="365" y2="95"/>
+                  <!-- Breakable link D1 to corner -->
+                  <line id="wireSegLeft" x1="435" y1="95" x2="480" y2="95"/>
+                  <line id="wireBreakMain" x1="480" y1="95" x2="545" y2="95"/>
+                  <line id="wireSegRight" x1="545" y1="95" x2="610" y2="95"/>
+                  <!-- Right vertical down to LED -->
+                  <line x1="610" y1="95" x2="610" y2="178"/>
+                  <!-- LED down to bottom right -->
+                  <line x1="610" y1="226" x2="610" y2="305"/>
+                  <!-- Bottom return wire -->
+                  <line x1="610" y1="305" x2="120" y2="305"/>
+                  <!-- Left vertical bottom to V1 -->
+                  <line x1="120" y1="305" x2="120" y2="232"/>
+                </g>
+
+                <!-- Conventional current animation overlay -->
+                <path id="currentAnimPath" class="current-flow-path paused"
+                      d="M 120 168 L 120 95 L 610 95 L 610 305 L 120 305 L 120 232"
+                      fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+
+                <!-- Clickable breakable wire segment hitbox -->
+                <g id="wireBreakHotspot" class="wire-clickable" role="button" aria-label="Toggle Break between D1 and LED">
+                  <line class="wire-hover" x1="480" y1="95" x2="545" y2="95" stroke="transparent" stroke-width="18" stroke-linecap="round"/>
+                  <circle cx="480" cy="95" r="5" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+                  <circle cx="545" cy="95" r="5" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+                  <text x="480" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">A</text>
+                  <text x="545" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">B</text>
+                  <rect x="468" y="54" width="90" height="22" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+                  <text id="breakLabelText" x="513" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Break D1–LED</text>
+                </g>
+
+                <!-- DC Power Supply V1 -->
+                <g id="compV1">
+                  <circle cx="120" cy="200" r="32" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="108" y1="188" x2="132" y2="188" stroke="#dc2626" stroke-width="2.8"/>
+                  <line x1="114" y1="210" x2="126" y2="210" stroke="#0f172a" stroke-width="3.2"/>
+                  <text x="80" y="182" font-size="15" font-weight="800" fill="#dc2626">+</text>
+                  <text x="81" y="226" font-size="16" font-weight="800" fill="#0f172a">−</text>
+                  <text x="66" y="200" text-anchor="end" font-size="13" font-weight="800" fill="#0f172a">V1</text>
+                  <text id="schV1Text" x="66" y="216" text-anchor="end" font-size="12" font-family="monospace" font-weight="700" fill="#2563eb">9.0V</text>
+                  <circle id="schPwrLed" cx="120" cy="200" r="4" fill="#94a3b8"/>
+                </g>
+
+                <!-- Resistor R1 (IEC Box matching source manual) -->
+                <g id="compR1">
+                  <rect x="195" y="79" width="90" height="32" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <text x="240" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">R1</text>
+                  <text x="240" y="100" text-anchor="middle" font-size="12.5" font-family="monospace" font-weight="700" fill="#334155">100 Ω</text>
+                </g>
+
+                <!-- Diode D1 (1N4007) - Flippable -->
+                <g id="compD1">
+                  <text x="400" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">D1 (1N4007)</text>
+                  <g id="d1SymbolGroup" transform="translate(400, 95)" style="transition: transform 0.35s cubic-bezier(.4,0,.2,1);">
+                    <rect x="-35" y="-22" width="70" height="44" fill="#f8fafc" fill-opacity="0.01"/>
+                    <polygon points="-16,-18 -16,18 16,0" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+                    <line x1="16" y1="-18" x2="16" y2="18" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="-35" y1="0" x2="-16" y2="0" stroke="#0f172a" stroke-width="3"/>
+                    <line x1="16" y1="0" x2="35" y2="0" stroke="#0f172a" stroke-width="3"/>
+                  </g>
+                  <rect id="d1StateChip" x="357" y="124" width="86" height="19" rx="9" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+                  <text id="d1StateText" x="400" y="137" text-anchor="middle" font-size="9.5" font-weight="800" fill="#047857">CLOSED / ON</text>
+                </g>
+
+                <!-- LED D2 (right vertical branch) -->
+                <g id="compLED">
+                  <circle id="ledHalo" cx="610" cy="202" r="46" fill="url(#ledHaloGrad)" opacity="0"/>
+                  <polygon points="592,186 628,186 610,218" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" id="ledTriangle"/>
+                  <line x1="590" y1="218" x2="630" y2="218" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <!-- Radiating light arrows -->
+                  <g id="ledRays" stroke="#64748b" stroke-width="2" stroke-linecap="round">
+                    <line x1="636" y1="194" x2="656" y2="178"/>
+                    <polygon points="658,176 650,178 655,184" fill="#64748b" stroke="none"/>
+                    <line x1="640" y1="208" x2="660" y2="192"/>
+                    <polygon points="662,190 654,192 659,198" fill="#64748b" stroke="none"/>
+                  </g>
+                  <text x="668" y="206" font-size="13" font-weight="800" fill="#0f172a">LED D2</text>
+                  <text id="schLedStateText" x="668" y="222" font-size="11" font-family="monospace" font-weight="700" fill="#64748b">OFF</text>
+                </g>
+
+                <!-- Clickable Probe Placement Hotspots -->
+                <g id="hotspot-V1" class="hotspot" data-probe="V1" transform="translate(120, 274)">
+                  <rect class="hs-box" x="-38" y="-11" width="76" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Probe V1</text>
+                </g>
+                <g id="hotspot-R1" class="hotspot" data-probe="R1" transform="translate(240, 134)">
+                  <rect class="hs-box" x="-44" y="-11" width="88" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Across R1 (VR)</text>
+                </g>
+                <g id="hotspot-D1" class="hotspot" data-probe="D1" transform="translate(400, 162)">
+                  <rect class="hs-box" x="-46" y="-11" width="92" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Across D1 (Vd)</text>
+                </g>
+                <g id="hotspot-LED" class="hotspot" data-probe="LED" transform="translate(544, 202)">
+                  <rect class="hs-box" x="-42" y="-11" width="84" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Across LED</text>
+                </g>
+                <g id="hotspot-SERIES" class="hotspot" data-probe="SERIES" transform="translate(513, 138)">
+                  <rect class="hs-box" x="-52" y="-11" width="104" height="22" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Series (D1–LED)</text>
+                </g>
+
+                <!-- Dynamic Multimeter Probe Leads -->
+                <g id="probeLeadsLayer" pointer-events="none">
+                  <path id="redLeadPath" d="" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" opacity="0"/>
+                  <path id="blackLeadPath" d="" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" opacity="0"/>
+                  <circle id="redProbeTip" cx="0" cy="0" r="6" fill="#dc2626" stroke="#fff" stroke-width="2" opacity="0"/>
+                  <circle id="blackProbeTip" cx="0" cy="0" r="6" fill="#1e293b" stroke="#fff" stroke-width="2" opacity="0"/>
+                  <text id="redProbeTag" x="0" y="0" font-size="11" font-weight="900" fill="#dc2626" opacity="0">+</text>
+                  <text id="blackProbeTag" x="0" y="0" font-size="11" font-weight="900" fill="#0f172a" opacity="0">−</text>
+                </g>
+
+                <!-- Bottom Meter Entry Dock Label -->
+                <g transform="translate(380, 368)">
+                  <rect x="-110" y="-14" width="220" height="24" rx="12" fill="#0f172a"/>
+                  <text x="0" y="2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#facc15" id="schProbeStatus">DMM Probes: Parked (Unconnected)</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- BREADBOARD VIEW SVG -->
+            <div class="stage-panel" id="panel-breadboard">
+              <svg id="breadboardSvg" class="stage-svg" viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Breadboard View">
+                <defs>
+                  <radialGradient id="bbLedGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <!-- Breadboard plastic body -->
+                <rect x="65" y="45" width="630" height="270" rx="16" fill="#fefefe" stroke="#cbd5e1" stroke-width="3"/>
+                <rect x="65" y="168" width="630" height="22" fill="#e2e8f0"/>
+                <!-- Top power rail lines -->
+                <line x1="95" y1="68" x2="665" y2="68" stroke="#dc2626" stroke-width="2.5"/>
+                <line x1="95" y1="88" x2="665" y2="88" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="80" y="72" font-size="13" font-weight="800" fill="#dc2626">+</text>
+                <text x="80" y="92" font-size="13" font-weight="800" fill="#2563eb">−</text>
+                <!-- Bottom power rail lines -->
+                <line x1="95" y1="272" x2="665" y2="272" stroke="#dc2626" stroke-width="2.5"/>
+                <line x1="95" y1="292" x2="665" y2="292" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="80" y="276" font-size="13" font-weight="800" fill="#dc2626">+</text>
+                <text x="80" y="296" font-size="13" font-weight="800" fill="#2563eb">−</text>
+
+                <!-- Tie-point holes generated by JS -->
+                <g id="bbHoles"></g>
+
+                <!-- Supply jumpers on left -->
+                <path d="M 110 68 C 110 105, 130 110, 150 132" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <text x="122" y="34" font-size="11.5" font-weight="800" fill="#dc2626">V1 (+9V Rail)</text>
+                <path d="M 110 292 C 110 245, 580 245, 590 198" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Resistor 100Ω (Brown-Black-Brown-Gold) -->
+                <g transform="translate(150, 132)">
+                  <line x1="0" y1="0" x2="120" y2="0" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="24" y="-12" width="72" height="24" rx="8" fill="#e7cfa0" stroke="#a16207" stroke-width="1.5"/>
+                  <rect x="35" y="-12" width="7" height="24" fill="#78350f"/> <!-- brown -->
+                  <rect x="48" y="-12" width="7" height="24" fill="#0f172a"/> <!-- black -->
+                  <rect x="61" y="-12" width="7" height="24" fill="#78350f"/> <!-- brown -->
+                  <rect x="78" y="-12" width="6" height="24" fill="#d97706"/> <!-- gold -->
+                  <text x="60" y="-18" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">R1: 100Ω</text>
+                </g>
+
+                <!-- 1N4007 Diode (black cylinder with silver cathode band) -->
+                <g id="bbDiodeGroup" transform="translate(360, 132)">
+                  <line x1="-65" y1="0" x2="65" y2="0" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="-34" y="-13" width="68" height="26" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <rect x="18" y="-13" width="9" height="26" fill="#e2e8f0"/> <!-- silver cathode band -->
+                  <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#cbd5e1">1N4007</text>
+                </g>
+                <text id="bbDiodeLabel" x="360" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">D1 (Forward: band → right)</text>
+
+                <!-- Removable Jumper Wire D1 to LED -->
+                <g id="bbJumperGroup" style="cursor:pointer;">
+                  <path id="bbJumperWire" d="M 425 132 C 445 96, 515 96, 535 132" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+                  <text id="bbJumperLabel" x="480" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Jumper (Connected)</text>
+                </g>
+
+                <!-- Red LED D2 -->
+                <g transform="translate(560, 132)">
+                  <circle id="bbLedGlowCircle" cx="0" cy="40" r="46" fill="url(#bbLedGlow)" opacity="0"/>
+                  <line x1="-25" y1="0" x2="-25" y2="66" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="30" y1="0" x2="30" y2="66" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                  <rect id="bbLedBulb" x="-16" y="16" width="32" height="36" rx="14" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+                  <text x="0" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">LED D2</text>
+                  <text x="-28" y="-8" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">A(+)</text>
+                  <text x="32" y="-8" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">K(−)</text>
+                </g>
+
+                <!-- Live Breadboard Probe Tips -->
+                <g id="bbProbesLayer" pointer-events="none">
+                  <circle id="bbRedTip" cx="0" cy="0" r="8" fill="#dc2626" stroke="#fff" stroke-width="2.5" opacity="0"/>
+                  <circle id="bbBlackTip" cx="0" cy="0" r="8" fill="#0f172a" stroke="#fff" stroke-width="2.5" opacity="0"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- I-V CURVE & THEORY VIEW -->
+            <div class="stage-panel" id="panel-theory">
+              <div class="theory-grid">
+                <div class="theory-box">
+                  <h4>
+                    <span>Live Circuit I–V Characteristic &amp; Load Line</span>
+                    <span class="chip" id="ivOpPointChip">Operating Pt: (0.00 V, 0.0 mA)</span>
+                  </h4>
+                  <canvas id="ivCanvas"></canvas>
+                  <div style="font-size:11.5px; color:var(--text-subtle);">
+                    Blue curve: 1N4007 Diode characteristic. Dashed slate line: equivalent load line with 100Ω resistor + LED drop. Glowing marker shows current operating point.
+                  </div>
+                </div>
+                <div class="theory-box">
+                  <h4>PN Junction Depletion Region</h4>
+                  <svg id="pnSvg" viewBox="0 0 260 150" style="width:100%; background:#f8fafc; border-radius:8px; border:1px solid var(--border-soft);">
+                    <rect x="20" y="38" width="110" height="72" rx="6" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+                    <rect x="130" y="38" width="110" height="72" rx="6" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+                    <rect id="depletionZone" x="116" y="38" width="28" height="72" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 2" style="transition: all 0.35s ease;"/>
+                    <text x="68" y="78" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">P-type</text>
+                    <text x="192" y="78" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">N-type</text>
+                    <text x="130" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" id="pnStateTitle">Depletion Layer: Forward Biased (Narrow)</text>
+                    <text x="58" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Anode (+)</text>
+                    <text x="202" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Cathode (− band)</text>
+                  </svg>
+                  <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+                    <strong>Switch Analogy:</strong><br>
+                    • <strong>Forward Bias (Fig 1.2):</strong> External voltage pushes carriers across the narrowed junction → <em>CLOSED switch (ON)</em>, current flows, LED lights up.<br>
+                    • <strong>Reverse Bias (Fig 1.3):</strong> Depletion region widens, blocking current → <em>OPEN switch (OFF)</em>, current ≈ 0 mA, LED stays OFF.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK CIRCUIT CONTROLS BAR -->
+          <div class="controls-bar">
+            <div class="ctrl-group">
+              <div class="ctrl-label">
+                <span>DC Power Supply V1</span>
+                <span style="font-family:var(--mono); color:var(--primary);" id="ctrlVoltLabel">9.0 V</span>
+              </div>
+              <div class="ctrl-row">
+                <button class="btn" id="btnPowerToggle" style="flex:1;">
+                  <span class="pwr-dot" id="pwrDot"></span>
+                  <span id="pwrBtnText">Power OFF</span>
+                </button>
+                <button class="btn" id="btnReset9V" title="Reset supply voltage to 9.0V">9V</button>
+              </div>
+              <input type="range" id="voltSlider" class="volt-slider" min="0" max="12" step="0.5" value="9" aria-label="Power Supply Voltage">
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label">Diode D1 Polarity</div>
+              <div class="seg-group">
+                <button class="seg-btn active" id="btnPolFwd">→ Forward (1.2)</button>
+                <button class="seg-btn" id="btnPolRev">← Reverse (1.3)</button>
+              </div>
+              <span style="font-size:11px; color:var(--text-subtle);">Turn V1 OFF before flipping D1</span>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label">Circuit Wiring (D1–LED)</div>
+              <button class="btn" id="btnBreakToggle">Break D1–LED Link</button>
+              <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="chkCurrentAnim" checked>
+                Show Conventional Current Flow
+              </label>
+            </div>
+          </div>
+
+          <div class="eng-note" id="engOvercurrentNote">
+            <span>ℹ️</span>
+            <span id="engOvercurrentText">Engineering Note: At 9.0V and 100Ω, I<sub>d</sub> ≈ 62.7 mA. Standard 5mm LEDs are rated ~20 mA and ¼W resistors ~0.25 W (here P<sub>R</sub> ≈ 0.39 W) — a great point to mention in your Discussion!</span>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE DIGITAL MULTIMETER -->
+        <section class="dmm-card" aria-label="Digital Multimeter">
+          <div class="dmm-shell">
+            <div class="dmm-brand-row">
+              <span>PRO-METER DMM</span>
+              <span>CAT II 600V</span>
+            </div>
+            <div class="dmm-lcd">
+              <div class="dmm-lcd-top">
+                <span id="lcdModeText">OFF</span>
+                <span id="lcdStateTag"></span>
+              </div>
+              <div class="dmm-lcd-main">
+                <span class="dmm-value" id="lcdValue">---</span>
+                <span class="dmm-unit" id="lcdUnit"></span>
+              </div>
+            </div>
+            <div class="dmm-dial-wrap">
+              <div class="dial-btn-col">
+                <button class="dial-opt active" data-mode="OFF">OFF</button>
+                <button class="dial-opt" data-mode="DCV">DC V</button>
+                <button class="dial-opt" data-mode="DCmA">DC mA</button>
+                <button class="dial-opt" data-mode="DIODE">DIODE</button>
+              </div>
+            </div>
+            <div class="dmm-jacks">
+              <div class="jack red"><div class="jack-hole"></div><span>V/Ω/mA (+)</span></div>
+              <div class="jack black"><div class="jack-hole"></div><span>COM (−)</span></div>
+            </div>
+          </div>
+
+          <div class="dmm-controls-side">
+            <h3>
+              <span>Probe Placement</span>
+              <button class="btn" id="btnSwapProbes" style="padding:4px 9px; font-size:11px; background:#334155; color:#fff; border-color:#64748b;">⇄ Swap Probes (+/−)</button>
+            </h3>
+            <div class="probe-grid">
+              <button class="probe-btn active" data-probe="NONE"><span>Unplug / Park</span><span>✕</span></button>
+              <button class="probe-btn" data-probe="D1"><span>Across D1 (V<sub>d</sub>)</span><span>∥</span></button>
+              <button class="probe-btn" data-probe="R1"><span>Across R1 (V<sub>R</sub>)</span><span>∥</span></button>
+              <button class="probe-btn" data-probe="LED"><span>Across LED</span><span>∥</span></button>
+              <button class="probe-btn" data-probe="V1"><span>Across V1</span><span>∥</span></button>
+              <button class="probe-btn" data-probe="SERIES"><span>Series (Break)</span><span>━</span></button>
+            </div>
+
+            <div class="dmm-alert danger" id="dmmAlertBox">
+              <span id="dmmAlertText"></span>
+              <button class="btn btn-danger" id="btnReplaceFuse" style="padding:4px 10px; font-size:11px; display:none;">Replace Fuse</button>
+            </div>
+
+            <div style="font-size:11.5px; color:#94a3b8; line-height:1.35;">
+              Tip: Select <strong>DC V</strong> for parallel voltage measurements, and <strong>DC mA</strong> with the D1–LED link broken to measure current in series.
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: LAB RECORDING SHEET -->
+      <div class="col-stack">
+        <!-- Live Reading Recorder -->
+        <section class="card no-print">
+          <div class="card-body">
+            <div class="live-read-box">
+              <div class="live-read-top">
+                <div>
+                  <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#1e40af; letter-spacing:0.04em;">Active Multimeter Reading</div>
+                  <div class="live-metric" id="liveMetricVal">— —</div>
+                </div>
+                <span class="chip" id="liveLedChip">LED: OFF</span>
+              </div>
+              <div class="live-sub" id="liveMetricDesc">Turn power ON and place probes across D1, R1, or in series (Break D1–LED) to record data.</div>
+              <div class="record-actions">
+                <button class="btn btn-success" id="btnRecordT1" disabled>Record to Table 1.1 (Fwd)</button>
+                <button class="btn btn-success" id="btnRecordT2" disabled>Record to Table 1.2 (Rev)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Table 1.1: Forward Biased -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Table 1.1: Forward Biased (Figure 1.2)</h2>
+            <span class="chip fwd">D1 ON</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>Diode Voltage (V<sub>d</sub>)</th>
+                    <th>Current (mA) (I<sub>d</sub>)</th>
+                    <th>LED Condition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="text" class="tbl-input" id="t1Vd" placeholder="e.g. 0.73">
+                      <div class="cell-status" id="st-t1Vd">Unit: V</div>
+                    </td>
+                    <td>
+                      <input type="text" class="tbl-input" id="t1Id" placeholder="e.g. 62.7">
+                      <div class="cell-status" id="st-t1Id">Unit: mA</div>
+                    </td>
+                    <td>
+                      <select class="tbl-select" id="t1Led">
+                        <option value="">Select…</option>
+                        <option value="ON">ON (Lit)</option>
+                        <option value="OFF">OFF</option>
+                      </select>
+                      <div class="cell-status" id="st-t1Led">Observe D2</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Table 1.2: Reverse Biased -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Table 1.2: Reverse Biased (Figure 1.3)</h2>
+            <span class="chip rev">D1 OFF</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>Resistor Voltage (V<sub>R</sub>)</th>
+                    <th>Current (mA) (I<sub>d</sub>)</th>
+                    <th>LED Condition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="text" class="tbl-input" id="t2Vr" placeholder="e.g. 0.00">
+                      <div class="cell-status" id="st-t2Vr">Unit: V</div>
+                    </td>
+                    <td>
+                      <input type="text" class="tbl-input" id="t2Id" placeholder="e.g. 0.00">
+                      <div class="cell-status" id="st-t2Id">Unit: mA</div>
+                    </td>
+                    <td>
+                      <select class="tbl-select" id="t2Led">
+                        <option value="">Select…</option>
+                        <option value="ON">ON (Lit)</option>
+                        <option value="OFF">OFF</option>
+                      </select>
+                      <div class="cell-status" id="st-t2Led">Observe D2</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-primary" id="btnCheckAnswers">Check Answers (±5%)</button>
+              <button class="btn" id="btnShowHints">Show Expected Values</button>
+            </div>
+            <div id="verifySummary" style="font-size:12px; margin-top:8px; font-weight:600; color:var(--text-muted);"></div>
+          </div>
+        </section>
+
+        <!-- Discussion & Pre-Lab Check -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Discussion &amp; Pre-Lab Check</h2>
+          </div>
+          <div class="card-body">
+            <div class="accordion-item open">
+              <button class="accordion-btn" type="button">1. Symbol &amp; Physical Structure <span>▾</span></button>
+              <div class="accordion-body">
+                A <strong>1N4007</strong> silicon diode is a two-terminal PN junction device. The <strong>P-type side is the Anode (+)</strong> and the <strong>N-type side is the Cathode (−)</strong>, marked physically by a <strong>silver band</strong> around one end of the black body.
+              </div>
+            </div>
+            <div class="accordion-item">
+              <button class="accordion-btn" type="button">2. Quick Concept Check (MCQ) <span>▾</span></button>
+              <div class="accordion-body">
+                <strong>Does significant current flow in both forward and reverse bias?</strong>
+                <button class="mcq-opt" data-ans="wrong">Yes, current flows equally in both directions.</button>
+                <button class="mcq-opt" data-ans="correct">No, current flows easily only in forward bias; reverse bias blocks current.</button>
+                <button class="mcq-opt" data-ans="wrong">Current only flows in reverse bias.</button>
+                <div id="mcqFeedback" style="margin-top:6px; font-size:12px; font-weight:600;"></div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <button class="accordion-btn" type="button">3. Sources of Error (Sim vs. Real Lab) <span>▾</span></button>
+              <div class="accordion-body">
+                In the physical lab, readings may differ slightly from simulation due to:
+                <ul style="margin:6px 0 0 18px; padding:0;">
+                  <li>Resistor tolerance (±5% for gold band 100Ω).</li>
+                  <li>1N4007 forward voltage shift with current &amp; temperature (~0.6–0.75 V).</li>
+                  <li>LED forward voltage variation by color (red ≈ 1.8–2.1 V).</li>
+                  <li>Multimeter internal shunt resistance in mA mode &amp; power supply calibration.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- SAFETY INTERCEPT MODAL -->
+  <div class="toast-overlay" id="safetyModal" role="dialog" aria-modal="true" aria-labelledby="safetyModalTitle">
+    <div class="toast-modal">
+      <div class="toast-head">
+        <span>⚠️</span>
+        <span id="safetyModalTitle">Safety Interlock: Power Supply is ON!</span>
+      </div>
+      <div class="toast-body" id="safetyModalMsg">
+        Never remove, flip, or disconnect components while DC power supply V1 is ON. Turn OFF the power supply first before changing the circuit wiring or diode polarity.
+      </div>
+      <div class="toast-foot">
+        <button class="btn" id="btnCancelSafety">Cancel</button>
+        <button class="btn btn-danger" id="btnTurnOffPowerModal">Turn OFF Power</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI FEEDBACK TOAST -->
+  <div class="mini-toast" id="miniToast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. EXACT CIRCUIT PHYSICS ENGINE (1N4007 + Red LED + 100Ω R1)
+      // ============================================================
+      const R1 = 100; // Ohms
+      const VT = 0.02585; // Thermal voltage at ~300K
+      const IS_D1 = 7.02e-9, N_D1 = 1.77;       // Calibrated 1N4007 model
+      const IS_LED = 1.31e-19, N_LED = 1.90;    // Calibrated Red LED model (~2.00V @ 62.7mA)
+
+      function vDiode(I, Is, n) {
+        if (I <= 0) return 0;
+        return n * VT * Math.log(I / Is + 1);
+      }
+
+      /**
+       * Solves forward bias circuit: V_D1(I) + V_LED(I) + I * R1 = Vsup
+       * using accurate bisection.
+       */
+      function solveCircuit(Vsup, polarity, linkClosed, meterMode, probeLoc, fuseBlown) {
+        const effectiveClosed = linkClosed || (probeLoc === 'SERIES' && meterMode === 'DCmA' && !fuseBlown);
+
+        if (Vsup <= 0 || !effectiveClosed) {
+          return {
+            Id: 0, Vd: 0, Vled: 0, Vr: 0,
+            ledOn: false,
+            effectiveClosed: effectiveClosed
+          };
+        }
+
+        if (polarity === 'REVERSE') {
+          // Diode blocks current (ideal display 0.00 mA)
+          return {
+            Id: 0,
+            Vd: -Vsup, // Red on R1 side, Black on LED side => negative Vd in reverse bias
+            Vled: 0,
+            Vr: 0,
+            ledOn: false,
+            effectiveClosed: true
+          };
+        }
+
+        // Forward bias bisection
+        let lo = 0;
+        let hi = Vsup / R1;
+        for (let iter = 0; iter < 60; iter++) {
+          const mid = (lo + hi) * 0.5;
+          const f = vDiode(mid, IS_D1, N_D1) + vDiode(mid, IS_LED, N_LED) + mid * R1 - Vsup;
+          if (f > 0) hi = mid;
+          else lo = mid;
+        }
+        const Id = (lo + hi) * 0.5;
+        const Vd = vDiode(Id, IS_D1, N_D1);
+        const Vled = vDiode(Id, IS_LED, N_LED);
+        const Vr = Id * R1;
+
+        return {
+          Id: Id,
+          Vd: Vd,
+          Vled: Vled,
+          Vr: Vr,
+          ledOn: Id > 0.0005, // > 0.5 mA visible glow
+          effectiveClosed: true
+        };
+      }
+
+      // ============================================================
+      // 2. APPLICATION STATE
+      // ============================================================
+      const state = {
+        powerOn: false,
+        voltage: 9.0,
+        polarity: 'FORWARD', // 'FORWARD' | 'REVERSE'
+        linkClosed: true,
+        meterMode: 'OFF',    // 'OFF' | 'DCV' | 'DCmA' | 'DIODE'
+        probeLoc: 'NONE',    // 'NONE' | 'D1' | 'R1' | 'LED' | 'V1' | 'SERIES'
+        probesSwapped: false,
+        fuseBlown: false,
+        guidedMode: true,
+        showCurrent: true,
+        activeTab: 'schematic',
+        activeStep: 1,
+        completedSteps: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false },
+        pendingAction: null
+      };
+
+      const STEPS = [
+        { num: 1, short: 'Wire Fig 1.2 (Forward)', hint: 'Connect the circuit in Forward Bias (Figure 1.2), link D1–LED closed, and switch Power Supply V1 ON.' },
+        { num: 2, short: 'Measure Vd (Table 1.1)', hint: 'Set DMM to DC V, place probes Across D1 (Vd), observe LED condition, and record to Table 1.1.' },
+        { num: 3, short: 'Measure Id (Table 1.1)', hint: 'Turn V1 OFF, Break D1–LED link, turn V1 ON, set DMM to DC mA, place probes in Series (Break), and record Id to Table 1.1.' },
+        { num: 4, short: 'Flip D1 (Fig 1.3 Rev)', hint: 'Turn V1 OFF, flip Diode D1 to Reverse Bias (Figure 1.3), and reconnect the D1–LED link.' },
+        { num: 5, short: 'Measure VR (Table 1.2)', hint: 'Turn V1 ON, set DMM to DC V, place probes Across R1 (VR), observe LED condition, and record to Table 1.2.' },
+        { num: 6, short: 'Measure Id (Table 1.2)', hint: 'Turn V1 OFF, Break D1–LED link, turn V1 ON, set DMM to DC mA, place probes in Series (Break), and record Id to Table 1.2.' }
+      ];
+
+      // ============================================================
+      // 3. DOM HELPERS
+      // ============================================================
+      const $ = id => document.getElementById(id);
+
+      function showMiniToast(msg) {
+        const el = $('miniToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function guardPowerOff(actionDesc, callback) {
+        if (state.powerOn) {
+          state.pendingAction = callback;
+          $('safetyModalMsg').textContent =
+            `Power supply V1 is currently ON. For safety, you must turn OFF V1 before trying to ${actionDesc}.`;
+          $('safetyModal').classList.add('show');
+          return false;
+        }
+        callback();
+        return true;
+      }
+
+      // ============================================================
+      // 4. BREADBOARD HOLES GENERATOR
+      // ============================================================
+      function initBreadboardHoles() {
+        const g = $('bbHoles');
+        if (!g) return;
+        let svg = '';
+        // Top & bottom rail holes
+        for (let x = 110; x <= 650; x += 20) {
+          svg += `<circle cx="${x}" cy="68" r="2.2" fill="#94a3b8"/>`;
+          svg += `<circle cx="${x}" cy="88" r="2.2" fill="#94a3b8"/>`;
+          svg += `<circle cx="${x}" cy="272" r="2.2" fill="#94a3b8"/>`;
+          svg += `<circle cx="${x}" cy="292" r="2.2" fill="#94a3b8"/>`;
+        }
+        // Main terminal strips
+        for (let x = 110; x <= 650; x += 20) {
+          for (let y = 112; y <= 152; y += 15) {
+            svg += `<circle cx="${x}" cy="${y}" r="2.1" fill="#cbd5e1"/>`;
+          }
+          for (let y = 200; y <= 240; y += 15) {
+            svg += `<circle cx="${x}" cy="${y}" r="2.1" fill="#cbd5e1"/>`;
+          }
+        }
+        g.innerHTML = svg;
+      }
+
+      // ============================================================
+      // 5. STEPPER RENDER & AUTO-COMPLETION
+      // ============================================================
+      function renderStepper() {
+        const grid = $('stepperGrid');
+        grid.innerHTML = '';
+        let doneCount = 0;
+        STEPS.forEach(s => {
+          const isDone = !!state.completedSteps[s.num];
+          if (isDone) doneCount++;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-pill' + (state.activeStep === s.num ? ' active' : '') + (isDone ? ' done' : '');
+          btn.innerHTML = `
+            <div class="step-num-row">
+              <span>Step ${s.num}</span>
+              <span class="step-check">${isDone ? '✓' : s.num}</span>
+            </div>
+            <div class="step-text">${s.short}</div>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeStep = s.num;
+            renderStepper();
+          });
+          grid.appendChild(btn);
+        });
+        $('stepProgressBadge').textContent = `${doneCount} / 6 Completed`;
+        const hintBar = $('stepHintBar');
+        if (state.guidedMode) {
+          hintBar.classList.remove('hidden');
+          const cur = STEPS.find(x => x.num === state.activeStep) || STEPS[0];
+          $('stepHintText').textContent = `Step ${cur.num} Hint: ${cur.hint}`;
+        } else {
+          hintBar.classList.add('hidden');
+        }
+      }
+
+      function evaluateAutoSteps() {
+        if (state.polarity === 'FORWARD' && state.linkClosed && state.powerOn) {
+          state.completedSteps[1] = true;
+        }
+        if (state.polarity === 'REVERSE' && state.linkClosed && !state.completedSteps[4]) {
+          state.completedSteps[4] = true;
+        }
+      }
+
+      // ============================================================
+      // 6. MULTIMETER READING COMPUTATION
+      // ============================================================
+      function computeDmmReading(phys) {
+        const sign = state.probesSwapped ? -1 : 1;
+        const m = state.meterMode;
+        const p = state.probeLoc;
+
+        const out = {
+          display: '---',
+          unit: '',
+          topTag: '',
+          alertType: '',
+          alertMsg: '',
+          showFuseBtn: false,
+          validFor: null, // 't1Vd' | 't1Id' | 't2Vr' | 't2Id'
+          rawVal: null
+        };
+
+        if (m === 'OFF') {
+          out.display = '';
+          out.topTag = 'METER OFF';
+          return out;
+        }
+
+        if (state.fuseBlown && m === 'DCmA') {
+          out.display = 'FUSE';
+          out.unit = '';
+          out.topTag = 'ERR';
+          out.alertType = 'danger';
+          out.alertMsg = 'BLOWN FUSE! Ammeters have very low resistance and must NEVER be placed in parallel across a component or power supply. Always connect in series across a break.';
+          out.showFuseBtn = true;
+          return out;
+        }
+
+        if (p === 'NONE') {
+          out.display = m === 'DIODE' ? 'OL' : '0.00';
+          out.unit = m === 'DCV' ? 'V' : (m === 'DCmA' ? 'mA' : (m === 'DIODE' ? 'V' : ''));
+          out.topTag = 'OPEN';
+          return out;
+        }
+
+        // DIODE TEST MODE
+        if (m === 'DIODE') {
+          if (state.powerOn) {
+            out.display = 'Err';
+            out.topTag = 'PWR ON';
+            out.alertType = 'warn';
+            out.alertMsg = 'Warning: Turn Power Supply V1 OFF before using Diode Test / Continuity mode!';
+            return out;
+          }
+          if (p === 'D1') {
+            const forwardMatch = (state.polarity === 'FORWARD' && !state.probesSwapped) ||
+                                 (state.polarity === 'REVERSE' && state.probesSwapped);
+            out.display = forwardMatch ? '0.58' : 'OL';
+            out.unit = forwardMatch ? 'V' : '';
+            out.topTag = 'DIODE';
+            return out;
+          }
+          out.display = 'OL';
+          out.topTag = 'DIODE';
+          return out;
+        }
+
+        // DC mA MODE
+        if (m === 'DCmA') {
+          if (p !== 'SERIES') {
+            state.fuseBlown = true;
+            out.display = 'FUSE';
+            out.topTag = 'SHORT!';
+            out.alertType = 'danger';
+            out.alertMsg = 'BLOWN FUSE! You connected the ammeter (DC mA) in parallel. Click "Replace Fuse", break the D1–LED link, and place probes in Series (Break).';
+            out.showFuseBtn = true;
+            return out;
+          }
+          const mA = phys.Id * 1000 * sign;
+          out.display = (Math.abs(mA) < 0.005 ? 0 : mA).toFixed(2);
+          out.unit = 'mA';
+          out.topTag = 'SERIES';
+          out.rawVal = Math.abs(phys.Id * 1000);
+          if (state.powerOn && !state.linkClosed) {
+            out.validFor = state.polarity === 'FORWARD' ? 't1Id' : 't2Id';
+          }
+          if (state.linkClosed) {
+            out.alertType = 'info';
+            out.alertMsg = 'Tip: Break the D1–LED link first so all circuit current flows strictly through the multimeter in series.';
+          }
+          return out;
+        }
+
+        // DC V MODE
+        if (m === 'DCV') {
+          out.unit = 'V';
+          out.topTag = 'DC';
+          if (p === 'SERIES') {
+            if (!state.linkClosed && state.powerOn) {
+              // High-impedance voltmeter across open break
+              const openV = (state.polarity === 'FORWARD' ? Math.max(0, state.voltage - 0.5) : -state.voltage) * sign;
+              out.display = openV.toFixed(2);
+              out.alertType = 'warn';
+              out.alertMsg = 'You are in DC V mode across an open break. Switch the rotary dial to DC mA to measure current in series!';
+            } else {
+              out.display = '0.00';
+            }
+            return out;
+          }
+          let val = 0;
+          if (p === 'V1') val = state.powerOn ? state.voltage : 0;
+          else if (p === 'D1') val = state.powerOn ? phys.Vd : 0;
+          else if (p === 'R1') val = state.powerOn ? phys.Vr : 0;
+          else if (p === 'LED') val = state.powerOn ? phys.Vled : 0;
+
+          const signed = val * sign;
+          out.display = (Math.abs(signed) < 0.005 ? 0 : signed).toFixed(2);
+          out.rawVal = val;
+
+          if (state.powerOn && p === 'D1' && state.polarity === 'FORWARD') out.validFor = 't1Vd';
+          if (state.powerOn && p === 'R1' && state.polarity === 'REVERSE') out.validFor = 't2Vr';
+          return out;
+        }
+
+        return out;
+      }
+
+      // ============================================================
+      // 7. UPDATE PROBE LEADS ON SCHEMATIC & BREADBOARD
+      // ============================================================
+      const SCH_ANCHORS = {
+        D1:     { r: [365, 95],  b: [435, 95] },
+        R1:     { r: [195, 95],  b: [285, 95] },
+        LED:    { r: [610, 178], b: [610, 226] },
+        V1:     { r: [120, 168], b: [120, 232] },
+        SERIES: { r: [480, 95],  b: [545, 95] }
+      };
+
+      const BB_ANCHORS = {
+        D1:     { r: [295, 132], b: [425, 132] },
+        R1:     { r: [150, 132], b: [270, 132] },
+        LED:    { r: [535, 132], b: [590, 198] },
+        V1:     { r: [110, 68],  b: [110, 292] },
+        SERIES: { r: [425, 132], b: [535, 132] }
+      };
+
+      function updateProbeGraphics() {
+        const p = state.probeLoc;
+        // Highlight hotspot badges
+        document.querySelectorAll('.hotspot').forEach(h => {
+          h.classList.toggle('selected', h.dataset.probe === p);
+        });
+        // Highlight probe buttons
+        document.querySelectorAll('.probe-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.probe === p);
+        });
+
+        const show = p !== 'NONE' && SCH_ANCHORS[p];
+        const redPath = $('redLeadPath'), blkPath = $('blackLeadPath');
+        const redTip = $('redProbeTip'), blkTip = $('blackProbeTip');
+        const redTag = $('redProbeTag'), blkTag = $('blackProbeTag');
+
+        if (!show) {
+          redPath.setAttribute('opacity', '0');
+          blkPath.setAttribute('opacity', '0');
+          redTip.setAttribute('opacity', '0');
+          blkTip.setAttribute('opacity', '0');
+          redTag.setAttribute('opacity', '0');
+          blkTag.setAttribute('opacity', '0');
+          $('schProbeStatus').textContent = 'DMM Probes: Parked (Unconnected)';
+          $('bbRedTip').setAttribute('opacity', '0');
+          $('bbBlackTip').setAttribute('opacity', '0');
+          return;
+        }
+
+        const pair = SCH_ANCHORS[p];
+        const rPt = state.probesSwapped ? pair.b : pair.r;
+        const bPt = state.probesSwapped ? pair.r : pair.b;
+
+        redPath.setAttribute('d', `M 350 356 C 350 280, ${rPt[0]} ${rPt[1] + 90}, ${rPt[0]} ${rPt[1]}`);
+        blkPath.setAttribute('d', `M 410 356 C 410 280, ${bPt[0]} ${bPt[1] + 90}, ${bPt[0]} ${bPt[1]}`);
+        redPath.setAttribute('opacity', '0.9');
+        blkPath.setAttribute('opacity', '0.9');
+
+        redTip.setAttribute('cx', rPt[0]); redTip.setAttribute('cy', rPt[1]); redTip.setAttribute('opacity', '1');
+        blkTip.setAttribute('cx', bPt[0]); blkTip.setAttribute('cy', bPt[1]); blkTip.setAttribute('opacity', '1');
+
+        redTag.setAttribute('x', rPt[0] - 4); redTag.setAttribute('y', rPt[1] - 11); redTag.setAttribute('opacity', '1');
+        blkTag.setAttribute('x', bPt[0] - 4); blkTag.setAttribute('y', bPt[1] - 11); blkTag.setAttribute('opacity', '1');
+
+        $('schProbeStatus').textContent = `DMM Probes: ${p}${state.probesSwapped ? ' (Swapped)' : ''}`;
+
+        // Breadboard probe tips
+        const bp = BB_ANCHORS[p];
+        const br = state.probesSwapped ? bp.b : bp.r;
+        const bb = state.probesSwapped ? bp.r : bp.b;
+        $('bbRedTip').setAttribute('cx', br[0]); $('bbRedTip').setAttribute('cy', br[1]); $('bbRedTip').setAttribute('opacity', '1');
+        $('bbBlackTip').setAttribute('cx', bb[0]); $('bbBlackTip').setAttribute('cy', bb[1]); $('bbBlackTip').setAttribute('opacity', '1');
+      }
+
+      // ============================================================
+      // 8. DRAW I-V CURVE CANVAS
+      // ============================================================
+      function drawIvCurve(phys) {
+        const canvas = $('ivCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, rect.width || 420);
+        const h = 270;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.clearRect(0, 0, w, h);
+        const padL = 46, padR = 18, padT = 18, padB = 34;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        const vMin = -1.0, vMax = 1.1;
+        const iMax = 0.095; // 95 mA
+
+        const xOf = v => padL + ((v - vMin) / (vMax - vMin)) * pw;
+        const yOf = i => padT + ph - (i / iMax) * ph;
+
+        // Grid lines
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (ph / 4) * i;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), padT); ctx.lineTo(xOf(0), h - padB);
+        ctx.moveTo(padL, yOf(0)); ctx.lineTo(w - padR, yOf(0));
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Diode Voltage Vd (V)', padL + pw / 2, h - 8);
+        ctx.save();
+        ctx.translate(14, padT + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Current Id (mA)', 0, 0);
+        ctx.restore();
+
+        // Tick labels
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        [-1, -0.5, 0, 0.5, 0.7, 1.0].forEach(v => {
+          ctx.fillText(v.toFixed(1), xOf(v), h - padB + 14);
+        });
+        ctx.textAlign = 'right';
+        [0, 20, 40, 60, 80].forEach(ma => {
+          ctx.fillText(ma, padL - 6, yOf(ma / 1000) + 3);
+        });
+
+        // Diode I-V curve
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        for (let v = vMin; v <= 0.85; v += 0.01) {
+          let i = 0;
+          if (v > 0) i = Math.min(iMax, IS_D1 * (Math.exp(v / (N_D1 * VT)) - 1));
+          const x = xOf(v), y = yOf(i);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Load line (for forward bias Vsup)
+        if (state.powerOn && state.polarity === 'FORWARD' && state.voltage > 2.0) {
+          ctx.strokeStyle = '#64748b';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          const iShort = Math.min(iMax, (state.voltage - 2.0) / R1);
+          ctx.moveTo(xOf(0), yOf(iShort));
+          ctx.lineTo(xOf(Math.min(vMax, state.voltage - 2.0)), yOf(0));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Operating point dot
+        const opV = Math.max(vMin, Math.min(vMax, phys.Vd));
+        const opI = Math.min(iMax, phys.Id);
+        const ox = xOf(opV), oy = yOf(opI);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.beginPath(); ctx.arc(ox, oy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(ox, oy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        $('ivOpPointChip').textContent = `Operating Pt: (${phys.Vd.toFixed(2)} V, ${(phys.Id * 1000).toFixed(1)} mA)`;
+      }
+
+      // ============================================================
+      // 9. MAIN RENDER LOOP
+      // ============================================================
+      function render() {
+        const phys = solveCircuit(
+          state.powerOn ? state.voltage : 0,
+          state.polarity,
+          state.linkClosed,
+          state.meterMode,
+          state.probeLoc,
+          state.fuseBlown
+        );
+        const dmm = computeDmmReading(phys);
+        evaluateAutoSteps();
+
+        // Safety power pill & control buttons
+        const pill = $('safetyPowerPill');
+        pill.textContent = state.powerOn ? 'V1 POWER: ON (DO NOT REWIRE)' : 'V1 POWER: OFF (SAFE TO WIRE)';
+        pill.className = 'safety-pill ' + (state.powerOn ? 'on' : 'off');
+        $('pwrDot').classList.toggle('on', state.powerOn);
+        $('pwrBtnText').textContent = state.powerOn ? 'Power ON' : 'Power OFF';
+        $('ctrlVoltLabel').textContent = `${state.voltage.toFixed(1)} V`;
+        $('schV1Text').textContent = `${state.voltage.toFixed(1)}V`;
+        $('schPwrLed').setAttribute('fill', state.powerOn ? '#22c55e' : '#94a3b8');
+
+        // Polarity segmented buttons & schematic labels
+        $('btnPolFwd').classList.toggle('active', state.polarity === 'FORWARD');
+        $('btnPolRev').classList.toggle('active', state.polarity === 'REVERSE');
+        $('btnPolRev').classList.toggle('rev', state.polarity === 'REVERSE');
+
+        const isFwd = state.polarity === 'FORWARD';
+        $('schFigTitle').textContent = isFwd
+          ? `Figure 1.2 Forward Biased Circuit (V1 = ${state.voltage.toFixed(1)}V, R1 = 100Ω, D1 = 1N4007, LED D2)`
+          : `Figure 1.3 Reverse Biased Circuit (V1 = ${state.voltage.toFixed(1)}V, R1 = 100Ω, D1 = 1N4007, LED D2)`;
+        $('badgeBias').textContent = isFwd ? 'FIG 1.2: FORWARD BIASED' : 'FIG 1.3: REVERSE BIASED';
+        $('badgeBias').className = 'chip ' + (isFwd ? 'fwd' : 'rev');
+
+        // Smooth diode flip
+        $('d1SymbolGroup').setAttribute('transform', `translate(400, 95) ${isFwd ? '' : 'scale(-1, 1)'}`);
+        $('d1StateChip').setAttribute('fill', isFwd ? '#ecfdf5' : '#fef2f2');
+        $('d1StateChip').setAttribute('stroke', isFwd ? '#6ee7b7' : '#fca5a5');
+        $('d1StateText').setAttribute('fill', isFwd ? '#047857' : '#b91c1c');
+        $('d1StateText').textContent = isFwd ? 'CLOSED / ON' : 'OPEN / OFF';
+
+        // Breadboard diode sync
+        $('bbDiodeGroup').setAttribute('transform', `translate(360, 132) ${isFwd ? '' : 'scale(-1, 1)'}`);
+        $('bbDiodeLabel').textContent = isFwd ? 'D1 (Forward: band → right)' : 'D1 (Reverse: band ← left)';
+        $('bbDiodeLabel').setAttribute('fill', isFwd ? '#047857' : '#b91c1c');
+
+        // Breakable link visual
+        $('wireBreakMain').setAttribute('opacity', state.linkClosed ? '1' : '0');
+        $('breakLabelText').textContent = state.linkClosed ? 'Break D1–LED' : 'Reconnect';
+        $('btnBreakToggle').textContent = state.linkClosed ? 'Break D1–LED Link' : 'Reconnect D1–LED Link';
+        $('badgeLink').textContent = state.linkClosed ? 'D1–LED: CONNECTED' : 'D1–LED: BROKEN';
+        $('badgeLink').className = 'chip ' + (state.linkClosed ? '' : 'open');
+
+        $('bbJumperWire').setAttribute('stroke', state.linkClosed ? '#10b981' : '#cbd5e1');
+        $('bbJumperWire').setAttribute('stroke-dasharray', state.linkClosed ? '' : '6 6');
+        $('bbJumperLabel').textContent = state.linkClosed ? 'Jumper (Connected)' : 'Jumper (Removed)';
+        $('bbJumperLabel').setAttribute('fill', state.linkClosed ? '#047857' : '#b45309');
+
+        // LED glow
+        const brightness = phys.ledOn ? Math.min(1, 0.25 + (phys.Id / 0.05) * 0.75) : 0;
+        $('ledHalo').setAttribute('opacity', brightness.toFixed(2));
+        $('ledTriangle').setAttribute('fill', phys.ledOn ? '#ef4444' : '#ffffff');
+        $('schLedStateText').textContent = phys.ledOn ? 'ON (LIT)' : 'OFF';
+        $('schLedStateText').setAttribute('fill', phys.ledOn ? '#dc2626' : '#64748b');
+        $('ledRays').setAttribute('stroke', phys.ledOn ? '#dc2626' : '#64748b');
+        $('badgeLed').textContent = phys.ledOn ? 'LED D2: ON' : 'LED D2: OFF';
+        $('badgeLed').className = 'chip ' + (phys.ledOn ? 'fwd' : '');
+        $('liveLedChip').textContent = phys.ledOn ? 'LED: ON (LIT)' : 'LED: OFF';
+        $('liveLedChip').className = 'chip ' + (phys.ledOn ? 'fwd' : '');
+
+        $('bbLedGlowCircle').setAttribute('opacity', brightness.toFixed(2));
+        $('bbLedBulb').setAttribute('fill', phys.ledOn ? '#ef4444' : '#fca5a5');
+
+        // Conventional current flow animation
+        const animPath = $('currentAnimPath');
+        const shouldAnimate = state.showCurrent && phys.ledOn;
+        animPath.classList.toggle('paused', !shouldAnimate);
+
+        // Engineering overcurrent note
+        $('engOvercurrentNote').classList.toggle('show', phys.Id > 0.03);
+
+        // PN Junction visual update
+        const dep = $('depletionZone');
+        if (dep) {
+          if (isFwd) {
+            dep.setAttribute('x', '122'); dep.setAttribute('width', '16');
+            $('pnStateTitle').textContent = 'Depletion Layer: Forward Biased (Narrow)';
+          } else {
+            dep.setAttribute('x', '104'); dep.setAttribute('width', '52');
+            $('pnStateTitle').textContent = 'Depletion Layer: Reverse Biased (Wide)';
+          }
+        }
+
+        // DMM LCD & Dial
+        $('lcdValue').textContent = dmm.display;
+        $('lcdUnit').textContent = dmm.unit;
+        $('lcdModeText').textContent = state.meterMode;
+        $('lcdStateTag').textContent = dmm.topTag;
+        document.querySelectorAll('.dial-opt').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === state.meterMode);
+        });
+
+        // DMM alert box
+        const aBox = $('dmmAlertBox');
+        if (dmm.alertType) {
+          aBox.className = 'dmm-alert show ' + dmm.alertType;
+          $('dmmAlertText').textContent = dmm.alertMsg;
+          $('btnReplaceFuse').style.display = dmm.showFuseBtn ? 'inline-flex' : 'none';
+        } else {
+          aBox.className = 'dmm-alert';
+        }
+
+        // Live Reading Action Card
+        $('liveMetricVal').textContent = dmm.display ? `${dmm.display} ${dmm.unit}` : '— —';
+        const btnR1 = $('btnRecordT1'), btnR2 = $('btnRecordT2');
+        btnR1.disabled = !(dmm.validFor === 't1Vd' || dmm.validFor === 't1Id');
+        btnR2.disabled = !(dmm.validFor === 't2Vr' || dmm.validFor === 't2Id');
+        if (dmm.validFor === 't1Vd') $('liveMetricDesc').textContent = 'Valid Forward Diode Voltage (Vd) detected — ready to record in Table 1.1.';
+        else if (dmm.validFor === 't1Id') $('liveMetricDesc').textContent = 'Valid Forward Current (Id) detected — ready to record in Table 1.1.';
+        else if (dmm.validFor === 't2Vr') $('liveMetricDesc').textContent = 'Valid Reverse Resistor Voltage (VR) detected — ready to record in Table 1.2.';
+        else if (dmm.validFor === 't2Id') $('liveMetricDesc').textContent = 'Valid Reverse Current (Id) detected — ready to record in Table 1.2.';
+        else $('liveMetricDesc').textContent = 'Turn V1 ON and place probes across D1, R1, or in series (Break D1–LED) to record data.';
+
+        updateProbeGraphics();
+        renderStepper();
+        if (state.activeTab === 'theory') drawIvCurve(phys);
+      }
+
+      // ============================================================
+      // 10. EVENT BINDINGS
+      // ============================================================
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.stage-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${state.activeTab}`));
+          render();
+        });
+      });
+
+      // Power controls
+      $('btnPowerToggle').addEventListener('click', () => {
+        state.powerOn = !state.powerOn;
+        showMiniToast(state.powerOn ? 'Power Supply V1 turned ON' : 'Power Supply V1 turned OFF (Safe to wire)');
+        render();
+      });
+      $('btnReset9V').addEventListener('click', () => {
+        state.voltage = 9.0;
+        $('voltSlider').value = '9';
+        render();
+      });
+      $('voltSlider').addEventListener('input', e => {
+        state.voltage = parseFloat(e.target.value);
+        render();
+      });
+
+      // Polarity toggle (with safety guard)
+      $('btnPolFwd').addEventListener('click', () => {
+        if (state.polarity === 'FORWARD') return;
+        guardPowerOff('flip Diode D1 to Forward Bias', () => {
+          state.polarity = 'FORWARD';
+          showMiniToast('Diode D1 flipped to Forward Bias (Fig 1.2)');
+          render();
+        });
+      });
+      $('btnPolRev').addEventListener('click', () => {
+        if (state.polarity === 'REVERSE') return;
+        guardPowerOff('flip Diode D1 to Reverse Bias', () => {
+          state.polarity = 'REVERSE';
+          showMiniToast('Diode D1 flipped to Reverse Bias (Fig 1.3)');
+          render();
+        });
+      });
+
+      // Break / reconnect link (with safety guard)
+      function toggleLink() {
+        const verb = state.linkClosed ? 'break the D1–LED link' : 'reconnect the D1–LED link';
+        guardPowerOff(verb, () => {
+          state.linkClosed = !state.linkClosed;
+          showMiniToast(state.linkClosed ? 'D1–LED link reconnected' : 'D1–LED link broken (ready for series ammeter)');
+          render();
+        });
+      }
+      $('btnBreakToggle').addEventListener('click', toggleLink);
+      $('wireBreakHotspot').addEventListener('click', toggleLink);
+      $('bbJumperGroup').addEventListener('click', toggleLink);
+
+      // Safety modal buttons
+      $('btnCancelSafety').addEventListener('click', () => {
+        state.pendingAction = null;
+        $('safetyModal').classList.remove('show');
+      });
+      $('btnTurnOffPowerModal').addEventListener('click', () => {
+        state.powerOn = false;
+        $('safetyModal').classList.remove('show');
+        if (state.pendingAction) {
+          const fn = state.pendingAction;
+          state.pendingAction = null;
+          fn();
+        } else {
+          render();
+        }
+      });
+
+      // Current animation toggle
+      $('chkCurrentAnim').addEventListener('change', e => {
+        state.showCurrent = e.target.checked;
+        render();
+      });
+
+      // DMM Dial
+      document.querySelectorAll('.dial-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          state.meterMode = b.dataset.mode;
+          render();
+        });
+      });
+
+      // Probe placement (buttons + SVG hotspots)
+      document.querySelectorAll('.probe-btn, .hotspot').forEach(el => {
+        el.addEventListener('click', () => {
+          state.probeLoc = el.dataset.probe;
+          render();
+        });
+      });
+
+      $('btnSwapProbes').addEventListener('click', () => {
+        state.probesSwapped = !state.probesSwapped;
+        showMiniToast(state.probesSwapped ? 'Probes swapped (+ / − inverted)' : 'Probes normal (+ / −)');
+        render();
+      });
+
+      $('btnReplaceFuse').addEventListener('click', () => {
+        state.fuseBlown = false;
+        state.probeLoc = 'NONE';
+        showMiniToast('Multimeter fuse replaced! Probes parked.');
+        render();
+      });
+
+      // Record buttons
+      function recordCurrent(tableNum) {
+        const phys = solveCircuit(state.powerOn ? state.voltage : 0, state.polarity, state.linkClosed, state.meterMode, state.probeLoc, state.fuseBlown);
+        const dmm = computeDmmReading(phys);
+        if (tableNum === 1) {
+          if (dmm.validFor === 't1Vd') {
+            $('t1Vd').value = phys.Vd.toFixed(2);
+            $('t1Led').value = phys.ledOn ? 'ON' : 'OFF';
+            state.completedSteps[2] = true;
+            state.activeStep = 3;
+            showMiniToast('Recorded Vd and LED condition to Table 1.1');
+          } else if (dmm.validFor === 't1Id') {
+            $('t1Id').value = (phys.Id * 1000).toFixed(2);
+            state.completedSteps[3] = true;
+            state.activeStep = 4;
+            showMiniToast('Recorded Id to Table 1.1');
+          }
+        } else {
+          if (dmm.validFor === 't2Vr') {
+            $('t2Vr').value = phys.Vr.toFixed(2);
+            $('t2Led').value = phys.ledOn ? 'ON' : 'OFF';
+            state.completedSteps[5] = true;
+            state.activeStep = 6;
+            showMiniToast('Recorded VR and LED condition to Table 1.2');
+          } else if (dmm.validFor === 't2Id') {
+            $('t2Id').value = (phys.Id * 1000).toFixed(2);
+            state.completedSteps[6] = true;
+            showMiniToast('Recorded Id to Table 1.2 — All steps complete!');
+          }
+        }
+        render();
+      }
+      $('btnRecordT1').addEventListener('click', () => recordCurrent(1));
+      $('btnRecordT2').addEventListener('click', () => recordCurrent(2));
+
+      // Answer checking (±5%)
+      function checkAnswers() {
+        const fwd = solveCircuit(9.0, 'FORWARD', true, 'OFF', 'NONE', false);
+        const checks = [
+          { id: 't1Vd', expected: fwd.Vd, unit: 'V', tol: Math.max(0.05, fwd.Vd * 0.05) },
+          { id: 't1Id', expected: fwd.Id * 1000, unit: 'mA', tol: Math.max(1.0, fwd.Id * 1000 * 0.05) },
+          { id: 't2Vr', expected: 0, unit: 'V', tol: 0.05 },
+          { id: 't2Id', expected: 0, unit: 'mA', tol: 0.05 }
+        ];
+        let score = 0;
+        checks.forEach(c => {
+          const inp = $(c.id);
+          const st = $('st-' + c.id);
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && Math.abs(v - c.expected) <= c.tol) {
+            inp.classList.add('valid'); inp.classList.remove('invalid');
+            st.textContent = '✓ Accurate'; st.className = 'cell-status ok';
+            score++;
+          } else {
+            inp.classList.add('invalid'); inp.classList.remove('valid');
+            st.textContent = `Check (${c.expected.toFixed(2)} ${c.unit})`; st.className = 'cell-status err';
+          }
+        });
+        [
+          { id: 't1Led', exp: 'ON' },
+          { id: 't2Led', exp: 'OFF' }
+        ].forEach(c => {
+          const sel = $(c.id);
+          const st = $('st-' + c.id);
+          if (sel.value === c.exp) {
+            sel.classList.add('valid'); sel.classList.remove('invalid');
+            st.textContent = '✓ Correct'; st.className = 'cell-status ok';
+            score++;
+          } else {
+            sel.classList.add('invalid'); sel.classList.remove('valid');
+            st.textContent = `Expected ${c.exp}`; st.className = 'cell-status err';
+          }
+        });
+        $('verifySummary').textContent = `Verification Score: ${score} / 6 entries correct (at V1 = 9.0 V).`;
+      }
+      $('btnCheckAnswers').addEventListener('click', checkAnswers);
+
+      $('btnShowHints').addEventListener('click', () => {
+        const fwd = solveCircuit(9.0, 'FORWARD', true, 'OFF', 'NONE', false);
+        $('t1Vd').value = fwd.Vd.toFixed(2);
+        $('t1Id').value = (fwd.Id * 1000).toFixed(2);
+        $('t1Led').value = 'ON';
+        $('t2Vr').value = '0.00';
+        $('t2Id').value = '0.00';
+        $('t2Led').value = 'OFF';
+        checkAnswers();
+      });
+
+      // Accordion & MCQ
+      document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+      });
+      document.querySelectorAll('.mcq-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+          const ok = opt.dataset.ans === 'correct';
+          opt.classList.add(ok ? 'correct' : 'wrong');
+          $('mcqFeedback').textContent = ok
+            ? 'Correct! A diode conducts strongly only when forward biased and blocks current when reverse biased.'
+            : 'Not quite — remember a diode acts as a one-way valve (closed switch in forward bias, open switch in reverse bias).';
+          $('mcqFeedback').style.color = ok ? 'var(--success)' : 'var(--danger)';
+        });
+      });
+
+      // Header actions
+      $('btnGuided').addEventListener('click', () => {
+        state.guidedMode = !state.guidedMode;
+        $('btnGuided').textContent = `Guided Mode: ${state.guidedMode ? 'ON' : 'OFF'}`;
+        $('btnGuided').classList.toggle('active', state.guidedMode);
+        renderStepper();
+      });
+      $('btnNextStep').addEventListener('click', () => {
+        state.activeStep = state.activeStep < 6 ? state.activeStep + 1 : 1;
+        renderStepper();
+      });
+      $('btnPrint').addEventListener('click', () => {
+        $('printName').textContent = $('studentName').value.trim() || '_________________________';
+        $('printReg').textContent = $('studentReg').value.trim() || '________________';
+        $('printDate').textContent = new Date().toLocaleDateString();
+        window.print();
+      });
+      $('btnReset').addEventListener('click', () => {
+        state.powerOn = false;
+        state.voltage = 9.0;
+        $('voltSlider').value = '9';
+        state.polarity = 'FORWARD';
+        state.linkClosed = true;
+        state.meterMode = 'OFF';
+        state.probeLoc = 'NONE';
+        state.probesSwapped = false;
+        state.fuseBlown = false;
+        state.activeStep = 1;
+        state.completedSteps = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+        ['t1Vd', 't1Id', 't2Vr', 't2Id'].forEach(id => {
+          $(id).value = '';
+          $(id).classList.remove('valid', 'invalid');
+        });
+        ['t1Led', 't2Led'].forEach(id => {
+          $(id).value = '';
+          $(id).classList.remove('valid', 'invalid');
+        });
+        $('verifySummary').textContent = '';
+        showMiniToast('Lab simulation reset.');
+        render();
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'theory') {
+          const phys = solveCircuit(state.powerOn ? state.voltage : 0, state.polarity, state.linkClosed, state.meterMode, state.probeLoc, state.fuseBlown);
+          drawIvCurve(phys);
+        }
+      });
+
+      // Boot
+      initBreadboardHoles();
+      render();
+    })();
+  </script>
+</body>
+</html>
